@@ -1,0 +1,16 @@
+﻿[
+  {
+    "id": "F001",
+    "description": "Initialize base environment",
+    "priority": 1,
+    "depends_on": [],
+    "passes": false
+  },
+  {
+    "id": "F002",
+    "description": "Run minimal end-to-end pipeline",
+    "priority": 2,
+    "depends_on": ["F001"],
+    "passes": false
+  }
+]

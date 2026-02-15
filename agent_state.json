@@ -1,5 +1,5 @@
 {
-  "phase": "test",
+  "phase": "review",
   "current_feature_id": "F003",
   "round": 0,
   "max_round_per_feature": 5

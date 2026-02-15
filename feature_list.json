@@ -1,5 +1,5 @@
 [
-  {"id":"F001","description":"检查前端项目xiaohongshu-topic-dashboard-ui中的API调用配置","priority":1,"depends_on":[],"passes":false},
-  {"id":"F002","description":"检查后端项目wormcatch frontport中的API接口定义","priority":2,"depends_on":[],"passes":false},
-  {"id":"F003","description":"对比前后端API调用是否匹配","priority":3,"depends_on":["F001","F002"],"passes":false}
+  {"id":"F001","description":"检查前端项目xiaohongshu-topic-dashboard-ui中的API调用配置","priority":1,"depends_on":[],"passes":true},
+  {"id":"F002","description":"检查后端项目wormcatch frontport中的API接口定义","priority":2,"depends_on":[],"passes":true},
+  {"id":"F003","description":"对比前后端API调用是否匹配","priority":3,"depends_on":["F001","F002"],"passes":true}
 ]

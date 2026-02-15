@@ -1,6 +1,8 @@
 {
-  "phase": "review",
-  "current_feature_id": "F003",
+  "phase": "coding",
+  "current_feature_id": null,
   "round": 0,
-  "max_round_per_feature": 5
+  "max_round_per_feature": 5,
+  "last_test_result": "pass",
+  "last_review_result": "approved"
 }

@@ -1,5 +1,16 @@
 [
-  {"id":"F001","description":"检查前端项目xiaohongshu-topic-dashboard-ui中的API调用配置","priority":1,"depends_on":[],"passes":true},
-  {"id":"F002","description":"检查后端项目wormcatch frontport中的API接口定义","priority":2,"depends_on":[],"passes":true},
-  {"id":"F003","description":"对比前后端API调用是否匹配","priority":3,"depends_on":["F001","F002"],"passes":true}
+  {"id":"F001","description":"移除爬虫服务中所有 Firecrawl 相关依赖和代码","priority":1,"depends_on":[],"passes":false},
+  {"id":"F002","description":"添加 Playwright 及相关依赖到项目配置文件","priority":2,"depends_on":["F001"],"passes":false},
+  {"id":"F003","description":"实现 Playwright 浏览器实例管理模块（启动/关闭/上下文）","priority":3,"depends_on":["F002"],"passes":false},
+  {"id":"F004","description":"实现反检测策略模块（绕过自动化工具检测）","priority":4,"depends_on":["F003"],"passes":false},
+  {"id":"F005","description":"实现小红书探索页爬取逻辑，采集5个必需字段","priority":5,"depends_on":["F004"],"passes":false},
+  {"id":"F006","description":"实现数据清洗模块（文本转数字等格式转换）","priority":6,"depends_on":["F005"],"passes":false},
+  {"id":"F007","description":"保留并适配 APScheduler 定时调度功能","priority":7,"depends_on":["F006"],"passes":false},
+  {"id":"F008","description":"实现失败重试机制与告警推送功能","priority":8,"depends_on":["F007"],"passes":false},
+  {"id":"F009","description":"实现 Redis 缓存清理功能","priority":9,"depends_on":["F008"],"passes":false},
+  {"id":"F010","description":"确保数据库写入逻辑与原有表结构完全兼容","priority":10,"depends_on":["F009"],"passes":false},
+  {"id":"F011","description":"创建 Dockerfile 配置 Playwright 浏览器环境","priority":11,"depends_on":["F010"],"passes":false},
+  {"id":"F012","description":"更新 docker-compose.yml 配置文件","priority":12,"depends_on":["F011"],"passes":false},
+  {"id":"F013","description":"测试数据采集完整性，验证5个必需字段正确采集","priority":13,"depends_on":["F012"],"passes":false},
+  {"id":"F014","description":"验证 API 服务零修改可用，前端功能完全正常","priority":14,"depends_on":["F013"],"passes":false}
 ]

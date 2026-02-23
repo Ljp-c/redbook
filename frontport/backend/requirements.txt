@@ -1,0 +1,25 @@
+# FastAPI
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+
+# 数据库
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0
+
+# Redis
+redis==5.2.0
+
+# 认证
+python-jose[cryptography]==3.3.0
+bcrypt==4.2.0
+passlib==1.7.4
+
+# Pydantic
+pydantic==2.9.2
+pydantic-settings==2.6.1
+pydantic[email]==2.9.2
+
+# 其他
+python-multipart==0.0.17
+python-dotenv==1.0.1

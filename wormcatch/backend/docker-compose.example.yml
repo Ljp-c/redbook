@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  # 主应用服务
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xhs-crawler-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/xhs_crawler
+      - REDIS_URL=redis://redis:6379/0
+      - DEBUG=false
+      - SECRET_KEY=your-secret-key-here
+      - PLAYWRIGHT_BROWSER=chromium
+      - PLAYWRIGHT_HEADLESS=true
+      - PLAYWRIGHT_SLOW_MO=0
+      - PLAYWRIGHT_TIMEOUT=30000
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./logs:/app/logs
+      - ./cache:/app/cache
+      - ./data:/app/data
+    networks:
+      - xhs-crawler-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+      start_period: 5s
+
+  # 数据库服务
+  db:
+    image: postgres:16-alpine
+    container_name: xhs-crawler-db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=xhs_crawler
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - xhs-crawler-network
+
+  # Redis 服务
+  redis:
+    image: redis:7-alpine
+    container_name: xhs-crawler-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - xhs-crawler-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  xhs-crawler-network:
+    driver: bridge

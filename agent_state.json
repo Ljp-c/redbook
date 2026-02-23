@@ -1,6 +1,8 @@
 {
-  "phase": "coding",
+  "phase": "test",
   "current_feature_id": "F001",
   "round": 0,
-  "max_round_per_feature": 5
+  "max_round_per_feature": 5,
+  "last_test_result": "",
+  "last_review_result": ""
 }

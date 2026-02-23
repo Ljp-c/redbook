@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
-from app.crawler import FirecrawlClient, XHSCrawler
+from app.crawler.mock_crawler import MockCrawler
 from app.database import get_db_session
 from app.models import Topic, TopicTrend, CrawlLog
 from app.schemas import CrawlRequest, CrawlStartResponseData, CrawlStatusResponseData
@@ -85,11 +85,10 @@ async def execute_crawl_task(
     settings = get_settings()
     
     try:
-        # 创建爬虫
-        client = FirecrawlClient(api_key=settings.FIRECRAWL_API_KEY)
-        crawler = XHSCrawler(client, db_session=db)
+        # 创建模拟爬虫
+        crawler = MockCrawler()
         
-        # 执行爬取
+        # 执行模拟爬取
         if category:
             topics = await crawler.crawl_category_topics(category)
         else:

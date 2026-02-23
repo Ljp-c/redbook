@@ -1,0 +1,116 @@
+version: '3.8'
+
+services:
+  app-dev:
+    environment:
+      - DEBUG=true
+      - PLAYWRIGHT_HEADLESS=false
+      - PLAYWRIGHT_SLOW_MO=100
+      - PLAYWRIGHT_TIMEOUT=60000
+      - PYTHONUNBUFFERED=1
+      - PYTHONDEBUG=1
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - .:/app
+      - ./logs:/app/logs
+      - ./cache:/app/cache
+      - ./data:/app/data
+    ports:
+      - "8000:8000"
+      - "5678:5678"
+      - "9229:9229"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  db:
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DEBUG=true
+      - POSTGRES_LOG_STATEMENT=all
+      - POSTGRES_LOG_MIN_DURATION_STATEMENT=0
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db_init:/docker-entrypoint-initdb.d
+      - ./db_backups:/backups
+      - ./db_logs:/var/log/postgresql
+
+  redis:
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass your-redis-password --loglevel debug
+    volumes:
+      - redis_data:/data
+      - ./redis_config:/usr/local/etc/redis
+      - ./redis_logs:/var/log/redis
+
+  nginx:
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/certs:/etc/nginx/certs
+      - ./static:/usr/share/nginx/html
+      - ./nginx/logs:/var/log/nginx
+
+  scheduler:
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ./logs:/app/logs
+      - ./cache:/app/cache
+    command: python -m app.scheduler.scheduler --debug
+
+  prometheus:
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/conf:/etc/prometheus
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+      - '--log.level=debug'
+
+  grafana:
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=true
+      - GF_USERS_ALLOW_ORG_CREATE=true
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_SECURITY_COOKIE_SECURE=false
+      - GF_SECURITY_COOKIE_HTTP_ONLY=false
+      - GF_LOG_LEVEL=debug
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+      - ./grafana/provisioning:/etc/grafana/provisioning
+
+  loki:
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki/config:/etc/loki
+      - loki_data:/loki
+    command: -config.file=/etc/loki/loki-config.yaml -log.level=debug
+
+  promtail:
+    volumes:
+      - ./promtail/config:/etc/promtail
+      - ./logs:/var/log/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: -config.file=/etc/promtail/promtail-config.yaml -log.level=debug

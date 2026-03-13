@@ -1,5 +1,5 @@
-from app.schemas.response import ResponseMeta, BaseResponse, StandardResponse, create_response
-from app.schemas.user import (
+from src.schemas.response import ResponseMeta, BaseResponse, StandardResponse, create_response
+from src.schemas.user import (
     UserRegister,
     UserLogin,
     UserInfo,
@@ -8,7 +8,7 @@ from app.schemas.user import (
     RegisterResponse,
     LoginResponse
 )
-from app.schemas.topic import (
+from src.schemas.topic import (
     TopicQueryParams,
     TrendPoint,
     TopicItem,

@@ -1,8 +1,8 @@
 """
-模块名称: export.py
-模块描述: 数据导出 API 路由
-作者: Assistant
-创建日期: 2026-02-11
+: export.py
+:  API 
+? Assistant
+: 2026-02-11
 """
 
 from datetime import date, timedelta
@@ -14,35 +14,33 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.auth import get_current_user
-from app.database import get_db_session
-from app.models import Topic, TopicTrend, User
-from app.utils.response import format_heat_value
+from src.api.auth import get_current_user
+from src.database import get_db_session
+from src.models import Topic, TopicTrend, User
+from src.utils.response import format_heat_value
 
 router = APIRouter()
 
 
 @router.get("/topics")
 async def export_topics(
-    topic_ids: Optional[List[int]] = Query(None, description="指定话题ID列表"),
-    time_range: str = Query("30d", description="时间范围: 7d/30d/90d"),
+    topic_ids: Optional[List[int]] = Query(None, description="ID"),
+    time_range: str = Query("30d", description=": 7d/30d/90d"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    导出话题数据
     
-    返回 TXT 格式的数据文件
-    限流：每用户每分钟 5 次
-    """
+    
+     TXT ?    ?5 ?    """
     try:
-        # 解析时间范围
+        # 
         days_map = {"7d": 7, "30d": 30, "90d": 90}
         days = days_map.get(time_range, 30)
         
-        # 构建查询
+        # 
         if topic_ids:
-            # 导出指定话题
+            # 
             result = await db.execute(
                 select(Topic, TopicTrend)
                 .join(TopicTrend, Topic.id == TopicTrend.topic_id)
@@ -53,8 +51,7 @@ async def export_topics(
                 .order_by(TopicTrend.heat_value.desc())
             )
         else:
-            # 导出前100个热门话题
-            result = await db.execute(
+            # ?00?            result = await db.execute(
                 select(Topic, TopicTrend)
                 .join(TopicTrend, Topic.id == TopicTrend.topic_id)
                 .where(TopicTrend.record_date == date.today())
@@ -64,23 +61,21 @@ async def export_topics(
         
         rows = result.all()
         
-        # 生成导出内容
+        # 
         output = StringIO()
         
-        # 标题
-        output.write("小红书热门话题数据导出\n")
-        output.write(f"导出时间: {date.today().strftime('%Y年%m月%d日 %H:%M:%S')}\n")
-        output.write(f"时间范围: 近{days}天\n")
+        # 
+        output.write("\n")
+        output.write(f": {date.today().strftime('%Y?m?d?%H:%M:%S')}\n")
+        output.write(f": {days}\n")
         output.write("=" * 80 + "\n\n")
         
-        # 表头
-        output.write(f"{'排名':<6} | {'话题名称':<30} | {'分类':<10} | {'热度':<10} | {'笔记数':<10} | {'日增长率':<10} | {'周增长率':<10}\n")
+        # 
+        output.write(f"{'':<6} | {'':<30} | {'':<10} | {'':<10} | {'?:<10} | {'':<10} | {'':<10}\n")
         output.write("-" * 100 + "\n")
         
-        # 数据行
-        for rank, (topic, trend) in enumerate(rows, 1):
-            # 模拟增长率（实际应从历史数据计算）
-            daily_growth = 12.5
+        # ?        for rank, (topic, trend) in enumerate(rows, 1):
+            # ?            daily_growth = 12.5
             weekly_growth = 28.3
             
             output.write(
@@ -94,13 +89,13 @@ async def export_topics(
             )
         
         output.write("\n" + "=" * 80 + "\n")
-        output.write("数据来源: 小红书平台\n")
-        output.write(f"导出用户: {current_user.username}\n")
+        output.write(": \n")
+        output.write(f": {current_user.username}\n")
         
         content = output.getvalue()
         output.close()
         
-        # 返回 TXT 文件
+        #  TXT 
         return PlainTextResponse(
             content=content,
             media_type="text/plain; charset=utf-8",
@@ -110,5 +105,5 @@ async def export_topics(
         )
         
     except Exception as e:
-        from app.utils.response import error_response
-        return error_response(500, f"导出失败: {str(e)}")
+        from src.utils.response import error_response
+        return error_response(500, f": {str(e)}")

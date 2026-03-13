@@ -1,12 +1,12 @@
-from app.core.security import (
+from src.core.security import (
     create_access_token,
     verify_token,
     hash_password,
     verify_password,
     get_current_user
 )
-from app.core.redis_client import redis_client
-from app.core.exceptions import (
+from src.core.redis_client import redis_client
+from src.core.exceptions import (
     BaseAPIException,
     AuthenticationError,
     AuthorizationError,
@@ -17,7 +17,7 @@ from app.core.exceptions import (
     DatabaseError,
     setup_exception_handlers
 )
-from app.core.rate_limiter import (
+from src.core.rate_limiter import (
     RateLimiter,
     RateLimitConfig,
     create_rate_limiter,

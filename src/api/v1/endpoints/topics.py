@@ -1,5 +1,5 @@
 """
-模块名称: app.api.v1.endpoints.topics
+模块名称: src.api.v1.endpoints.topics
 模块描述: 话题相关 API 端点
 作者: Assistant
 创建日期: 2026-02-18
@@ -9,9 +9,9 @@ from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Dict, Any
 
-from app.database import get_db_session
-from app.database.models import Topic
-from app.crawler import XHSCrawler
+from src.database import get_db_session
+from src.models import Topic
+from src.crawler import XHSCrawler
 
 router = APIRouter()
 
@@ -51,7 +51,7 @@ async def get_topics(
                 "note_count": topic.note_count
             })
         
-        # 获取总数量
+        # 获取总数
         count_result = await db.execute("SELECT COUNT(*) FROM topics")
         total = count_result.scalar_one()
         
@@ -138,7 +138,7 @@ async def get_topics_by_category(
                 "note_count": topic.note_count
             })
         
-        # 获取总数量
+        # 获取总数
         count_result = await db.execute("SELECT COUNT(*) FROM topics WHERE category = :category", {"category": category})
         total = count_result.scalar_one()
         
@@ -189,7 +189,7 @@ async def get_topics_by_tag(
                 "note_count": topic.note_count
             })
         
-        # 获取总数量
+        # 获取总数
         count_result = await db.execute("SELECT COUNT(*) FROM topics WHERE topic_tag = :tag", {"tag": tag})
         total = count_result.scalar_one()
         

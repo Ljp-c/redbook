@@ -5,16 +5,16 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 
-# 配置日志
+# 
 logger = logging.getLogger(__name__)
 
 
 class BaseAPIException(Exception):
-    """API基础异常类"""
+    """API?""
     
     def __init__(
         self,
-        message: str = "服务器内部错误",
+        message: str = "?,
         code: int = 500,
         status_code: int = 500
     ):
@@ -25,9 +25,9 @@ class BaseAPIException(Exception):
 
 
 class AuthenticationError(BaseAPIException):
-    """认证错误"""
+    """"""
     
-    def __init__(self, message: str = "认证失败"):
+    def __init__(self, message: str = ""):
         super().__init__(
             message=message,
             code=401,
@@ -36,9 +36,9 @@ class AuthenticationError(BaseAPIException):
 
 
 class AuthorizationError(BaseAPIException):
-    """授权错误"""
+    """"""
     
-    def __init__(self, message: str = "权限不足"):
+    def __init__(self, message: str = ""):
         super().__init__(
             message=message,
             code=403,
@@ -47,9 +47,9 @@ class AuthorizationError(BaseAPIException):
 
 
 class NotFoundError(BaseAPIException):
-    """资源不存在错误"""
+    """?""
     
-    def __init__(self, message: str = "资源不存在"):
+    def __init__(self, message: str = "?):
         super().__init__(
             message=message,
             code=404,
@@ -58,9 +58,9 @@ class NotFoundError(BaseAPIException):
 
 
 class ValidationError(BaseAPIException):
-    """请求参数验证错误"""
+    """"""
     
-    def __init__(self, message: str = "请求参数错误"):
+    def __init__(self, message: str = ""):
         super().__init__(
             message=message,
             code=422,
@@ -69,9 +69,9 @@ class ValidationError(BaseAPIException):
 
 
 class RateLimitError(BaseAPIException):
-    """限流错误"""
+    """"""
     
-    def __init__(self, message: str = "请求过于频繁，请稍后再试"):
+    def __init__(self, message: str = ""):
         super().__init__(
             message=message,
             code=429,
@@ -80,9 +80,9 @@ class RateLimitError(BaseAPIException):
 
 
 class DatabaseError(BaseAPIException):
-    """数据库错误"""
+    """?""
     
-    def __init__(self, message: str = "数据库服务暂时不可用"):
+    def __init__(self, message: str = ""):
         super().__init__(
             message=message,
             code=500,
@@ -91,9 +91,9 @@ class DatabaseError(BaseAPIException):
 
 
 class BusinessError(BaseAPIException):
-    """业务逻辑错误"""
+    """"""
     
-    def __init__(self, message: str = "业务错误", code: int = 400):
+    def __init__(self, message: str = "", code: int = 400):
         super().__init__(
             message=message,
             code=code,
@@ -107,7 +107,7 @@ def create_error_response(
     data: Any = None,
     status_code: int = 500
 ) -> JSONResponse:
-    """创建错误响应"""
+    """"""
     from datetime import datetime
     import uuid
     
@@ -126,9 +126,9 @@ def create_error_response(
 
 
 def setup_exception_handlers(app: FastAPI):
-    """设置全局异常处理器"""
+    """?""
     
-    # 处理自定义API异常
+    # API
     @app.exception_handler(BaseAPIException)
     async def base_api_exception_handler(
         request: Request,
@@ -140,13 +140,13 @@ def setup_exception_handlers(app: FastAPI):
             status_code=exc.status_code
         )
     
-    # 处理请求验证错误
+    # 
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(
         request: Request,
         exc: RequestValidationError
     ):
-        # 提取验证错误详情
+        # 
         errors = exc.errors()
         error_messages = []
         
@@ -155,7 +155,7 @@ def setup_exception_handlers(app: FastAPI):
             msg = error.get("msg", "")
             error_messages.append(f"{field}: {msg}")
         
-        message = "; ".join(error_messages) if error_messages else "请求参数错误"
+        message = "; ".join(error_messages) if error_messages else ""
         
         return create_error_response(
             code=422,
@@ -163,10 +163,10 @@ def setup_exception_handlers(app: FastAPI):
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY
         )
     
-    # 处理所有其他异常
+    # ?
     @app.exception_handler(Exception)
     async def general_exception_handler(request: Request, exc: Exception):
-        # 记录错误日志
+        # 
         error_traceback = traceback.format_exc()
         logger.error(
             f"Unhandled exception: {str(exc)}\n"
@@ -174,9 +174,9 @@ def setup_exception_handlers(app: FastAPI):
             f"Traceback: {error_traceback}"
         )
         
-        # 返回通用错误响应，不暴露具体错误信息
+        # 
         return create_error_response(
             code=500,
-            message="服务器暂时不可用，请稍后重试",
+            message="",
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
         )

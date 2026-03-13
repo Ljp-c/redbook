@@ -5,7 +5,8 @@
 创建日期: 2026-02-18
 """
 
-from .models import Base, Topic, TopicTrend, CrawlLog, User
+from src.database.base import Base
+from src.models import Topic, TopicTrend, CrawlLog, User
 from .database import (
     Database,
     database,

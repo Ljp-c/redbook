@@ -1,8 +1,8 @@
 """
-模块名称: crawler.py
-模块描述: 爬虫任务 API 路由（统一响应格式）
-作者: Assistant
-创建日期: 2026-02-11
+: crawler.py
+:  API ?
+? Assistant
+: 2026-02-11
 """
 
 import logging
@@ -12,13 +12,13 @@ from typing import Optional
 from fastapi import APIRouter, Depends, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import get_settings
-from app.crawler.mock_crawler import MockCrawler
-from app.database import get_db_session
-from app.models import Topic, TopicTrend, CrawlLog
-from app.schemas import CrawlRequest, CrawlStartResponseData, CrawlStatusResponseData
-from app.utils.response import success_response, error_response, format_datetime_cn
-from app.utils import generate_task_id, get_current_datetime
+from src.config import get_settings
+from src.crawler.mock_crawler import MockCrawler
+from src.database import get_db_session
+from src.models import Topic, TopicTrend, CrawlLog
+from src.schemas import CrawlRequest, CrawlStartResponseData, CrawlStatusResponseData
+from src.utils.response import success_response, error_response, format_datetime_cn
+from src.utils import generate_task_id, get_current_datetime
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -31,15 +31,15 @@ async def start_crawl(
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    手动触发爬取
     
-    启动爬虫任务，异步执行
+    
+    ?
     """
     settings = get_settings()
     task_id = generate_task_id()
     
     try:
-        # 创建爬取日志
+        # 
         crawl_log = CrawlLog(
             task_id=task_id,
             status="running",
@@ -48,7 +48,7 @@ async def start_crawl(
         db.add(crawl_log)
         await db.commit()
         
-        # 在后台执行爬取任务
+        # ?
         background_tasks.add_task(
             execute_crawl_task,
             task_id,
@@ -56,22 +56,22 @@ async def start_crawl(
             db
         )
         
-        # 立即返回响应
+        # 
         data = CrawlStartResponseData(
             task_id=task_id,
             status="running",
             start_time=get_current_datetime().isoformat(),
-            estimated_duration="约2分钟",
+            estimated_duration="?",
         )
         
         return success_response(
             data=data,
-            message="爬取任务已启动"
+            message="?
         )
         
     except Exception as e:
-        logger.error(f"启动爬取任务失败: {str(e)}")
-        return error_response(500, f"启动爬取任务失败: {str(e)}")
+        logger.error(f": {str(e)}")
+        return error_response(500, f": {str(e)}")
 
 
 async def execute_crawl_task(
@@ -80,27 +80,27 @@ async def execute_crawl_task(
     db: AsyncSession
 ):
     """
-    执行爬取任务（后台任务）
+    
     """
     settings = get_settings()
     
     try:
-        # 创建模拟爬虫
+        # 
         crawler = MockCrawler()
         
-        # 执行模拟爬取
+        # 
         if category:
             topics = await crawler.crawl_category_topics(category)
         else:
             topics = await crawler.crawl_hot_topics()
         
-        # 保存到数据库
+        # 
         saved_count = 0
         for topic_data in topics:
             try:
                 from sqlalchemy import select
                 
-                # 检查话题是否已存在
+                # 
                 result = await db.execute(
                     select(Topic).where(
                         (Topic.topic_name == topic_data["topic_name"]) &
@@ -110,7 +110,7 @@ async def execute_crawl_task(
                 existing = result.scalar_one_or_none()
                 
                 if existing:
-                    # 更新趋势数据
+                    # 
                     trend = TopicTrend(
                         topic_id=existing.id,
                         record_date=get_current_datetime().date(),
@@ -119,16 +119,16 @@ async def execute_crawl_task(
                     )
                     db.add(trend)
                 else:
-                    # 创建新话题
+                    # ?
                     topic = Topic(
                         topic_name=topic_data["topic_name"],
                         topic_tag=topic_data.get("topic_tag"),
-                        category=topic_data.get("category", "其他"),
+                        category=topic_data.get("category", ""),
                     )
                     db.add(topic)
                     await db.flush()
                     
-                    # 创建趋势数据
+                    # 
                     trend = TopicTrend(
                         topic_id=topic.id,
                         record_date=get_current_datetime().date(),
@@ -140,12 +140,12 @@ async def execute_crawl_task(
                 saved_count += 1
                 
             except Exception as e:
-                logger.error(f"保存话题失败: {str(e)}")
+                logger.error(f": {str(e)}")
                 continue
         
         await db.commit()
         
-        # 更新爬取日志
+        # 
         result = await db.execute(
             select(CrawlLog).where(CrawlLog.task_id == task_id)
         )
@@ -156,12 +156,12 @@ async def execute_crawl_task(
             crawl_log.topics_count = saved_count
             await db.commit()
         
-        logger.info(f"爬取任务完成: {task_id}, 保存 {saved_count} 个话题")
+        logger.info(f": {task_id},  {saved_count} ?)
         
     except Exception as e:
-        logger.error(f"爬取任务失败: {task_id}, 错误: {str(e)}")
+        logger.error(f": {task_id}, : {str(e)}")
         
-        # 更新爬取日志
+        # 
         result = await db.execute(
             select(CrawlLog).where(CrawlLog.task_id == task_id)
         )
@@ -179,9 +179,9 @@ async def get_crawl_status(
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    查询爬取状态
+    ?
     
-    查询任务的执行状态和结果
+    
     """
     try:
         from sqlalchemy import select
@@ -192,7 +192,7 @@ async def get_crawl_status(
         log = result.scalar_one_or_none()
         
         if not log:
-            return error_response(404, "任务不存在")
+            return error_response(404, "?)
         
         data = CrawlStatusResponseData(
             task_id=log.task_id,
@@ -206,4 +206,4 @@ async def get_crawl_status(
         return success_response(data=data)
         
     except Exception as e:
-        return error_response(500, f"查询任务状态失败: {str(e)}")
+        return error_response(500, f"? {str(e)}")

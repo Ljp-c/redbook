@@ -1,5 +1,5 @@
 """
-模块名称: app.api.v1.endpoints
+模块名称: src.api.v1.endpoints
 模块描述: API v1 端点模块
 作者: Assistant
 创建日期: 2026-02-18

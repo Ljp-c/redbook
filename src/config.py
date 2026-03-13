@@ -1,6 +1,6 @@
 """
 模块名称: config.py
-模块描述: 应用配置管理
+模块描述: 应用配置
 作者: Assistant
 创建日期: 2026-02-18
 """
@@ -12,9 +12,9 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     """
-    应用配置
+    应用配置类
     """
-    # 基础配置
+    # 应用配置
     APP_NAME: str = "小红书热门话题分析平台"
     APP_ENV: str = os.getenv("APP_ENV", "development")
     DEBUG: bool = os.getenv("DEBUG", "false").lower() == "true"
@@ -30,15 +30,14 @@ class Settings(BaseSettings):
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
     
     # 爬虫配置
-    CRAWL_INTERVAL: int = int(os.getenv("CRAWL_INTERVAL", "3600"))  # 爬取间隔（秒）
+    CRAWL_INTERVAL: int = int(os.getenv("CRAWL_INTERVAL", "3600"))  # 爬取间隔(秒)
     MAX_RETRIES: int = int(os.getenv("MAX_RETRIES", "3"))  # 最大重试次数
     
     # 浏览器配置
     BROWSER_TYPE: str = os.getenv("BROWSER_TYPE", "chromium")
     HEADLESS: bool = os.getenv("HEADLESS", "true").lower() == "true"
     
-    # 告警配置
-    # 邮件告警
+    # 告警配置 - 邮件
     ALERT_EMAIL_SMTP_SERVER: Optional[str] = os.getenv("ALERT_EMAIL_SMTP_SERVER")
     ALERT_EMAIL_SMTP_PORT: int = int(os.getenv("ALERT_EMAIL_SMTP_PORT", "465"))
     ALERT_EMAIL_SMTP_USERNAME: Optional[str] = os.getenv("ALERT_EMAIL_SMTP_USERNAME")
@@ -46,10 +45,10 @@ class Settings(BaseSettings):
     ALERT_EMAIL_SENDER: Optional[str] = os.getenv("ALERT_EMAIL_SENDER")
     ALERT_EMAIL_RECEIVERS: Optional[str] = os.getenv("ALERT_EMAIL_RECEIVERS")
     
-    # 企业微信告警
+    # 告警配置 - 企业微信
     ALERT_WECHAT_WEBHOOK_URL: Optional[str] = os.getenv("ALERT_WECHAT_WEBHOOK_URL")
     
-    # 钉钉告警
+    # 告警配置 - 钉钉
     ALERT_DINGTALK_WEBHOOK_URL: Optional[str] = os.getenv("ALERT_DINGTALK_WEBHOOK_URL")
     
     # API 配置
@@ -79,10 +78,10 @@ _settings: Optional[Settings] = None
 
 def get_settings() -> Settings:
     """
-    获取全局配置实例
+    获取配置实例
     
     Returns:
-        Settings: 全局配置实例
+        Settings: 配置实例
     """
     global _settings
     if _settings is None:
@@ -90,5 +89,5 @@ def get_settings() -> Settings:
     return _settings
 
 
-# 便捷访问
+# 全局配置实例
 settings = get_settings()

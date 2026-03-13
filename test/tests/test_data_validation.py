@@ -1,7 +1,7 @@
 """
 模块名称: test_data_validation.py
 模块描述: 测试数据验证逻辑
-作者: Assistant
+作�? Assistant
 创建日期: 2026-02-18
 """
 
@@ -10,9 +10,9 @@ import logging
 import pytest
 from typing import Dict, Any
 
-from app.data_cleaner import DataCleaner
-from app.utils import convert_heat_value, convert_note_count
-from app.database import Topic, TopicTrend
+from src.data_cleaner import DataCleaner
+from src.utils import convert_heat_value, convert_note_count
+from src.database import Topic, TopicTrend
 
 logger = logging.getLogger(__name__)
 
@@ -31,27 +31,25 @@ class TestDataValidation:
         
     def teardown_class(self):
         """
-        测试类清理
-        """
-        logger.info("测试类清理完成")
+        测试类清�?        """
+        logger.info("测试类清理完�?)
         
     def test_heat_value_conversion(self):
         """
-        测试热度值转换
-        """
-        logger.info("开始测试热度值转换")
+        测试热度值转�?        """
+        logger.info("开始测试热度值转�?)
         
         test_cases = [
             ("100", 100),
             ("1000", 1000),
-            ("1万", 10000),
-            ("1.2万", 12000),
-            ("10万", 100000),
-            ("100万", 1000000),
-            ("1000万", 10000000),
-            ("1亿", 100000000),
-            ("1.5亿", 150000000),
-            ("10亿", 1000000000),
+            ("1�?, 10000),
+            ("1.2�?, 12000),
+            ("10�?, 100000),
+            ("100�?, 1000000),
+            ("1000�?, 10000000),
+            ("1�?, 100000000),
+            ("1.5�?, 150000000),
+            ("10�?, 1000000000),
         ]
         
         for input_value, expected in test_cases:
@@ -64,19 +62,19 @@ class TestDataValidation:
         """
         测试笔记数量转换
         """
-        logger.info("开始测试笔记数量转换")
+        logger.info("开始测试笔记数量转�?)
         
         test_cases = [
             ("100", 100),
             ("1000", 1000),
-            ("1万", 10000),
-            ("1.2万", 12000),
-            ("10万", 100000),
-            ("100万", 1000000),
-            ("1000万", 10000000),
-            ("1亿", 100000000),
-            ("1.5亿", 150000000),
-            ("10亿", 1000000000),
+            ("1�?, 10000),
+            ("1.2�?, 12000),
+            ("10�?, 100000),
+            ("100�?, 1000000),
+            ("1000�?, 10000000),
+            ("1�?, 100000000),
+            ("1.5�?, 150000000),
+            ("10�?, 1000000000),
         ]
         
         for input_value, expected in test_cases:
@@ -89,7 +87,7 @@ class TestDataValidation:
         """
         测试数据清理
         """
-        logger.info("开始测试数据清理")
+        logger.info("开始测试数据清�?)
         
         # 测试数据
         raw_data = {
@@ -97,7 +95,7 @@ class TestDataValidation:
             "topic_name": "#美食分享",
             "topic_tag": "美食",
             "category": "美食",
-            "heat_value": "10万",
+            "heat_value": "10�?,
             "note_count": "5000",
             "extra_field": "不需要的字段"
         }
@@ -115,7 +113,7 @@ class TestDataValidation:
         assert "extra_field" not in cleaned_data, "多余字段未被清理"
         
         # 验证转换结果
-        assert cleaned_data["heat_value"] == 100000, "热度值转换错误"
+        assert cleaned_data["heat_value"] == 100000, "热度值转换错�?
         assert cleaned_data["note_count"] == 5000, "笔记数量转换错误"
         
         logger.info("数据清理测试通过")
@@ -124,7 +122,7 @@ class TestDataValidation:
         """
         测试数据验证
         """
-        logger.info("开始测试数据验证")
+        logger.info("开始测试数据验�?)
         
         # 有效数据
         valid_data = {
@@ -156,7 +154,7 @@ class TestDataValidation:
             "topic_name": "#美食分享",
             "topic_tag": "美食",
             "category": "美食",
-            "heat_value": "10万",
+            "heat_value": "10�?,
             "note_count": 5000
         }
         
@@ -168,7 +166,7 @@ class TestDataValidation:
         """
         测试话题模型验证
         """
-        logger.info("开始测试话题模型验证")
+        logger.info("开始测试话题模型验�?)
         
         # 创建话题对象
         topic = Topic(
@@ -181,12 +179,12 @@ class TestDataValidation:
         )
         
         # 验证模型字段
-        assert topic.topic_id == "123456", "topic_id 字段不匹配"
-        assert topic.topic_name == "#美食分享", "topic_name 字段不匹配"
-        assert topic.topic_tag == "美食", "topic_tag 字段不匹配"
-        assert topic.category == "美食", "category 字段不匹配"
-        assert topic.heat_value == 100000, "heat_value 字段不匹配"
-        assert topic.note_count == 5000, "note_count 字段不匹配"
+        assert topic.topic_id == "123456", "topic_id 字段不匹�?
+        assert topic.topic_name == "#美食分享", "topic_name 字段不匹�?
+        assert topic.topic_tag == "美食", "topic_tag 字段不匹�?
+        assert topic.category == "美食", "category 字段不匹�?
+        assert topic.heat_value == 100000, "heat_value 字段不匹�?
+        assert topic.note_count == 5000, "note_count 字段不匹�?
         
         logger.info("话题模型验证测试通过")
         
@@ -194,7 +192,7 @@ class TestDataValidation:
         """
         测试话题趋势模型验证
         """
-        logger.info("开始测试话题趋势模型验证")
+        logger.info("开始测试话题趋势模型验�?)
         
         # 创建话题趋势对象
         trend = TopicTrend(
@@ -205,10 +203,10 @@ class TestDataValidation:
         )
         
         # 验证模型字段
-        assert trend.topic_id == "123456", "topic_id 字段不匹配"
-        assert trend.heat_value == 100000, "heat_value 字段不匹配"
-        assert trend.note_count == 5000, "note_count 字段不匹配"
-        assert trend.timestamp == 1234567890, "timestamp 字段不匹配"
+        assert trend.topic_id == "123456", "topic_id 字段不匹�?
+        assert trend.heat_value == 100000, "heat_value 字段不匹�?
+        assert trend.note_count == 5000, "note_count 字段不匹�?
+        assert trend.timestamp == 1234567890, "timestamp 字段不匹�?
         
         logger.info("话题趋势模型验证测试通过")
         
@@ -216,7 +214,7 @@ class TestDataValidation:
         """
         测试批量数据清理
         """
-        logger.info("开始测试批量数据清理")
+        logger.info("开始测试批量数据清�?)
         
         # 测试数据
         raw_data_list = [
@@ -225,7 +223,7 @@ class TestDataValidation:
                 "topic_name": "#美食分享",
                 "topic_tag": "美食",
                 "category": "美食",
-                "heat_value": "10万",
+                "heat_value": "10�?,
                 "note_count": "5000"
             },
             {
@@ -233,7 +231,7 @@ class TestDataValidation:
                 "topic_name": "#旅行攻略",
                 "topic_tag": "旅行",
                 "category": "旅行",
-                "heat_value": "5万",
+                "heat_value": "5�?,
                 "note_count": "2000"
             }
         ]
@@ -255,9 +253,8 @@ class TestDataValidation:
         
     def test_data_normalization(self):
         """
-        测试数据归一化
-        """
-        logger.info("开始测试数据归一化")
+        测试数据归一�?        """
+        logger.info("开始测试数据归一�?)
         
         # 测试数据
         raw_data = {
@@ -265,18 +262,17 @@ class TestDataValidation:
             "topic_name": "  #美食分享  ",
             "topic_tag": " 美食 ",
             "category": " 美食 ",
-            "heat_value": "10万",
+            "heat_value": "10�?,
             "note_count": "5000"
         }
         
         # 清理数据
         cleaned_data = self.data_cleaner.clean_topic_data(raw_data)
         
-        # 验证归一化结果
-        assert cleaned_data["topic_id"] == "123456", "topic_id 未被正确归一化"
-        assert cleaned_data["topic_name"] == "#美食分享", "topic_name 未被正确归一化"
-        assert cleaned_data["topic_tag"] == "美食", "topic_tag 未被正确归一化"
-        assert cleaned_data["category"] == "美食", "category 未被正确归一化"
+        # 验证归一化结�?        assert cleaned_data["topic_id"] == "123456", "topic_id 未被正确归一�?
+        assert cleaned_data["topic_name"] == "#美食分享", "topic_name 未被正确归一�?
+        assert cleaned_data["topic_tag"] == "美食", "topic_tag 未被正确归一�?
+        assert cleaned_data["category"] == "美食", "category 未被正确归一�?
         
         logger.info("数据归一化测试通过")
         
@@ -284,17 +280,15 @@ class TestDataValidation:
         """
         测试错误处理
         """
-        logger.info("开始测试错误处理")
+        logger.info("开始测试错误处�?)
         
-        # 测试无效的热度值
-        invalid_heat_values = ["abc", "100abc", "100.5.6万", ""]
+        # 测试无效的热度�?        invalid_heat_values = ["abc", "100abc", "100.5.6�?, ""]
         
         for invalid_value in invalid_heat_values:
             with pytest.raises(ValueError):
                 convert_heat_value(invalid_value)
                 
-        # 测试无效的笔记数量
-        invalid_note_counts = ["abc", "100abc", "100.5.6万", ""]
+        # 测试无效的笔记数�?        invalid_note_counts = ["abc", "100abc", "100.5.6�?, ""]
         
         for invalid_value in invalid_note_counts:
             with pytest.raises(ValueError):

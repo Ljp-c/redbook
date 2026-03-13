@@ -1,7 +1,7 @@
 """
 模块名称: conftest.py
 模块描述: pytest 配置文件
-作者: Assistant
+作�? Assistant
 创建日期: 2026-02-18
 """
 
@@ -10,8 +10,8 @@ import asyncio
 import logging
 from typing import AsyncGenerator
 
-from app.database import init_db, get_db_session, create_tables
-from app.config import get_settings
+from src.database import init_db, get_db_session, create_tables
+from src.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -35,18 +35,16 @@ async def test_db():
     # 初始化数据库
     await init_db()
     
-    # 创建表
-    await create_tables()
+    # 创建�?    await create_tables()
     
     yield
     
-    logger.info("测试数据库清理完成")
+    logger.info("测试数据库清理完�?)
     
 @pytest.fixture(scope="function")
 async def db_session(test_db):
     """
-    获取数据库会话
-    """
+    获取数据库会�?    """
     async for session in get_db_session():
         yield session
         
@@ -62,5 +60,5 @@ def crawler():
     """
     创建爬虫实例
     """
-    from app.crawler import XHSCrawler
+    from src.crawler import XHSCrawler
     return XHSCrawler()

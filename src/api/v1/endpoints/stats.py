@@ -1,5 +1,5 @@
 """
-模块名称: app.api.v1.endpoints.stats
+模块名称: src.api.v1.endpoints.stats
 模块描述: 统计数据 API 端点
 作者: Assistant
 创建日期: 2026-02-18
@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Dict, Any
 
-from app.database import get_db_session
+from src.database import get_db_session
 
 router = APIRouter()
 

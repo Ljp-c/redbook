@@ -2,24 +2,24 @@ from pydantic import BaseModel, Field, EmailStr
 from typing import Optional
 from datetime import datetime
 
-from app.schemas.response import ResponseMeta, BaseResponse
+from src.schemas.response import ResponseMeta, BaseResponse
 
 
 class UserRegister(BaseModel):
-    """用户注册请求"""
-    username: str = Field(..., min_length=3, max_length=50, description="用户名")
-    email: EmailStr = Field(..., description="邮箱")
-    password: str = Field(..., min_length=6, description="密码")
+    """User register request"""
+    username: str = Field(..., min_length=3, max_length=50, description="Username")
+    email: EmailStr = Field(..., description="Email")
+    password: str = Field(..., min_length=6, description="Password")
 
 
 class UserLogin(BaseModel):
-    """用户登录请求"""
-    username: str = Field(..., description="用户名")
-    password: str = Field(..., description="密码")
+    """User login request"""
+    username: str = Field(..., description="Username")
+    password: str = Field(..., description="Password")
 
 
 class UserInfo(BaseModel):
-    """用户信息"""
+    """User info"""
     id: int
     username: str
     email: str
@@ -29,7 +29,7 @@ class UserInfo(BaseModel):
 
 
 class TokenData(BaseModel):
-    """Token数据"""
+    """Token data"""
     access_token: str
     token_type: str = "bearer"
     expires_in: int = 86400
@@ -37,16 +37,16 @@ class TokenData(BaseModel):
 
 
 class RegisterData(BaseModel):
-    """注册响应数据"""
+    """Register response data"""
     user_id: int
     username: str
 
 
 class RegisterResponse(BaseResponse[RegisterData]):
-    """注册响应"""
+    """Register response"""
     pass
 
 
 class LoginResponse(BaseResponse[TokenData]):
-    """登录响应"""
+    """Login response"""
     pass

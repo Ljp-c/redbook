@@ -1,8 +1,5 @@
 """
-模块名称: auth.py
-模块描述: 用户认证 API 路由
-作者: Assistant
-创建日期: 2026-02-11
+auth.py: Authentication API
 """
 
 from datetime import datetime, timedelta
@@ -15,37 +12,37 @@ from passlib.context import CryptContext
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_db_session
-from app.models import User  # 假设有 User 模型
-from app.schemas import RegisterRequest, LoginRequest, LoginResponseData, UserInfo
-from app.utils.response import success_response, error_response
+from src.database import get_db_session
+from src.models import User
+from src.schemas import UserRegister, UserLogin, TokenData, UserInfo
+from src.utils.response import success_response, error_response
 
 router = APIRouter()
 
-# 安全配置
+# Config
 SECRET_KEY = "your-secret-key-here-change-in-production"
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24小时
+ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24 hours
 
-# 密码加密
+# Password context
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
-# Token 验证
+# Security
 security = HTTPBearer()
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """验证密码"""
+    """Verify password"""
     return pwd_context.verify(plain_password, hashed_password)
 
 
 def get_password_hash(password: str) -> str:
-    """获取密码哈希"""
+    """Hash password"""
     return pwd_context.hash(password)
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
-    """创建访问令牌"""
+    """Create access token"""
     to_encode = data.copy()
     if expires_delta:
         expire = datetime.utcnow() + expires_delta
@@ -60,14 +57,10 @@ async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: AsyncSession = Depends(get_db_session)
 ):
-    """
-    获取当前用户
-    
-    验证 JWT Token 并返回用户信息
-    """
+    """Get current user from JWT token"""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="无效的认证凭据",
+        detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
     
@@ -80,7 +73,7 @@ async def get_current_user(
     except JWTError:
         raise credentials_exception
     
-    # 查询用户
+    # Find user
     result = await db.execute(select(User).where(User.username == username))
     user = result.scalar_one_or_none()
     
@@ -92,30 +85,26 @@ async def get_current_user(
 
 @router.post("/register")
 async def register(
-    request: RegisterRequest,
+    request: UserRegister,
     db: AsyncSession = Depends(get_db_session),
 ):
-    """
-    用户注册
-    
-    创建新用户账号
-    """
+    """Register new user"""
     try:
-        # 检查用户名是否已存在
+        # Check if username exists
         result = await db.execute(
             select(User).where(User.username == request.username)
         )
         if result.scalar_one_or_none():
-            return error_response(400, "用户名已被注册")
+            return error_response(400, "Username already exists")
         
-        # 检查邮箱是否已存在
+        # Check if email exists
         result = await db.execute(
             select(User).where(User.email == request.email)
         )
         if result.scalar_one_or_none():
-            return error_response(400, "邮箱已被注册")
+            return error_response(400, "Email already exists")
         
-        # 创建新用户
+        # Create user
         user = User(
             username=request.username,
             email=request.email,
@@ -131,42 +120,38 @@ async def register(
                 "user_id": user.id,
                 "username": user.username,
             },
-            message="注册成功"
+            message="Registration successful"
         )
         
     except Exception as e:
-        return error_response(500, f"注册失败: {str(e)}")
+        return error_response(500, f"Registration failed: {str(e)}")
 
 
 @router.post("/login")
 async def login(
-    request: LoginRequest,
+    request: UserLogin,
     db: AsyncSession = Depends(get_db_session),
 ):
-    """
-    用户登录
-    
-    验证用户名密码，返回访问令牌
-    """
+    """User login"""
     try:
-        # 查询用户
+        # Find user
         result = await db.execute(
             select(User).where(User.username == request.username)
         )
         user = result.scalar_one_or_none()
         
-        # 验证用户存在且密码正确
+        # Verify password
         if not user or not verify_password(request.password, user.hashed_password):
-            return error_response(401, "用户名或密码错误")
+            return error_response(401, "Invalid username or password")
         
-        # 创建访问令牌
+        # Create token
         access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
         access_token = create_access_token(
             data={"sub": user.username}, expires_delta=access_token_expires
         )
         
-        # 构建响应数据
-        data = LoginResponseData(
+        # Response
+        data = TokenData(
             access_token=access_token,
             token_type="bearer",
             expires_in=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
@@ -179,22 +164,18 @@ async def login(
         
         return success_response(
             data=data,
-            message="登录成功"
+            message="Login successful"
         )
         
     except Exception as e:
-        return error_response(500, f"登录失败: {str(e)}")
+        return error_response(500, f"Login failed: {str(e)}")
 
 
 @router.get("/me")
 async def get_current_user_info(
     current_user: User = Depends(get_current_user),
 ):
-    """
-    获取当前用户信息
-    
-    需要有效的访问令牌
-    """
+    """Get current user info"""
     return success_response(
         data=UserInfo(
             id=current_user.id,

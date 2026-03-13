@@ -1,6 +1,6 @@
 """
 模块名称: scheduler.py
-模块描述: APScheduler 定时调度模块
+模块描述: APScheduler 调度器封装
 作者: Assistant
 创建日期: 2026-02-18
 """
@@ -15,9 +15,9 @@ from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
 
-from app.crawler import XHSCrawler
-from app.database import get_db_session
-from app.scheduler.tasks import (
+from src.crawler import XHSCrawler
+from src.database import get_db_session
+from src.scheduler.tasks import (
     crawl_hot_topics_task,
     crawl_category_topics_task,
     crawl_all_categories_task,
@@ -31,9 +31,9 @@ logger = logging.getLogger(__name__)
 
 class Scheduler:
     """
-    APScheduler 定时调度器
+    APScheduler 调度器封装
     
-    负责管理定时任务的创建、调度、暂停和恢复
+    提供定时任务管理功能
     """
     
     def __init__(self):
@@ -43,7 +43,7 @@ class Scheduler:
         self.scheduler = AsyncIOScheduler()
         self.jobs: Dict[str, Any] = {}
         self.crawler: Optional[XHSCrawler] = None
-        logger.info("APScheduler 初始化完成")
+        logger.info("APScheduler 调度器初始化")
     
     async def start(self):
         """
@@ -53,27 +53,27 @@ class Scheduler:
             # 初始化爬虫
             self.crawler = XHSCrawler()
             
-            # 添加默认定时任务
+            # 添加默认任务
             await self._add_default_jobs()
             
             # 启动调度器
             self.scheduler.start()
-            logger.info("APScheduler 调度器已启动")
+            logger.info("APScheduler 调度器启动成功")
             
         except Exception as e:
             logger.error(f"启动调度器失败: {str(e)}")
             raise
             
-    async def stop(self):
+    async def shutdown(self):
         """
-        停止调度器
+        关闭调度器
         """
         try:
             self.scheduler.shutdown()
-            logger.info("APScheduler 调度器已停止")
+            logger.info("APScheduler 调度器关闭成功")
             
         except Exception as e:
-            logger.error(f"停止调度器失败: {str(e)}")
+            logger.error(f"关闭调度器失败: {str(e)}")
             raise
             
     def add_interval_job(
@@ -84,7 +84,8 @@ class Scheduler:
         minutes: Optional[int] = None,
         hours: Optional[int] = None,
         days: Optional[int] = None,
-        ** kwargs
+        weeks: Optional[int] = None,
+        **kwargs
     ):
         """
         添加间隔任务
@@ -92,29 +93,38 @@ class Scheduler:
         Args:
             func: 任务函数
             job_id: 任务ID
-            seconds: 间隔秒数
-            minutes: 间隔分钟数
-            hours: 间隔小时数
-            days: 间隔天数
-            ** kwargs: 其他参数
+            seconds: 秒
+            minutes: 分钟
+            hours: 小时
+            days: 天
+            weeks: 周
+            **kwargs: 其他参数
         """
         try:
-            trigger = IntervalTrigger(
-                seconds=seconds,
-                minutes=minutes,
-                hours=hours,
-                days=days
-            )
+            # 构建参数，过滤 None 值
+            trigger_args = {}
+            if seconds is not None:
+                trigger_args['seconds'] = seconds
+            if minutes is not None:
+                trigger_args['minutes'] = minutes
+            if hours is not None:
+                trigger_args['hours'] = hours
+            if days is not None:
+                trigger_args['days'] = days
+            if weeks is not None:
+                trigger_args['weeks'] = weeks
+            
+            trigger = IntervalTrigger(**trigger_args)
             
             job = self.scheduler.add_job(
                 func,
                 trigger=trigger,
                 id=job_id,
-                ** kwargs
+                **kwargs
             )
             
             self.jobs[job_id] = job
-            logger.info(f"已添加间隔任务: {job_id}")
+            logger.info(f"添加间隔任务: {job_id}")
             
         except Exception as e:
             logger.error(f"添加间隔任务失败: {str(e)}")
@@ -132,7 +142,7 @@ class Scheduler:
         hour: Optional[int] = None,
         minute: Optional[int] = None,
         second: Optional[int] = None,
-        ** kwargs
+        **kwargs
     ):
         """
         添加 Cron 任务
@@ -148,7 +158,7 @@ class Scheduler:
             hour: 小时
             minute: 分钟
             second: 秒
-            ** kwargs: 其他参数
+            **kwargs: 其他参数
         """
         try:
             trigger = CronTrigger(
@@ -166,14 +176,14 @@ class Scheduler:
                 func,
                 trigger=trigger,
                 id=job_id,
-                ** kwargs
+                **kwargs
             )
             
             self.jobs[job_id] = job
-            logger.info(f"已添加 Cron 任务: {job_id}")
+            logger.info(f"添加Cron任务: {job_id}")
             
         except Exception as e:
-            logger.error(f"添加 Cron 任务失败: {str(e)}")
+            logger.error(f"添加Cron任务失败: {str(e)}")
             raise
             
     def add_date_job(
@@ -181,7 +191,7 @@ class Scheduler:
         func: Callable,
         job_id: str,
         run_date: datetime,
-        ** kwargs
+        **kwargs
     ):
         """
         添加一次性任务
@@ -190,7 +200,7 @@ class Scheduler:
             func: 任务函数
             job_id: 任务ID
             run_date: 运行时间
-            ** kwargs: 其他参数
+            **kwargs: 其他参数
         """
         try:
             trigger = DateTrigger(run_date=run_date)
@@ -199,11 +209,11 @@ class Scheduler:
                 func,
                 trigger=trigger,
                 id=job_id,
-                ** kwargs
+                **kwargs
             )
             
             self.jobs[job_id] = job
-            logger.info(f"已添加一次性任务: {job_id}")
+            logger.info(f"添加一次性任务: {job_id}")
             
         except Exception as e:
             logger.error(f"添加一次性任务失败: {str(e)}")
@@ -219,7 +229,7 @@ class Scheduler:
         try:
             self.scheduler.remove_job(job_id)
             del self.jobs[job_id]
-            logger.info(f"已删除任务: {job_id}")
+            logger.info(f"删除任务: {job_id}")
             
         except Exception as e:
             logger.error(f"删除任务失败: {str(e)}")
@@ -234,7 +244,7 @@ class Scheduler:
         """
         try:
             self.scheduler.pause_job(job_id)
-            logger.info(f"已暂停任务: {job_id}")
+            logger.info(f"暂停任务: {job_id}")
             
         except Exception as e:
             logger.error(f"暂停任务失败: {str(e)}")
@@ -249,7 +259,7 @@ class Scheduler:
         """
         try:
             self.scheduler.resume_job(job_id)
-            logger.info(f"已恢复任务: {job_id}")
+            logger.info(f"恢复任务: {job_id}")
             
         except Exception as e:
             logger.error(f"恢复任务失败: {str(e)}")
@@ -277,48 +287,48 @@ class Scheduler:
             
     async def _add_default_jobs(self):
         """
-        添加默认定时任务
+        添加默认任务
         """
         try:
-            # 每小时爬取热门话题
+            # 热门话题爬取任务
             self.add_interval_job(
                 crawl_hot_topics_task,
                 job_id="crawl_hot_topics",
                 hours=1
             )
             
-            # 每天爬取所有分类
+            # 全部分类爬取任务
             self.add_interval_job(
                 crawl_all_categories_task,
                 job_id="crawl_all_categories",
                 days=1
             )
             
-            # 每周更新话题趋势
+            # 趋势更新任务
             self.add_interval_job(
                 update_topic_trends_task,
                 job_id="update_topic_trends",
                 weeks=1
             )
             
-            # 每月清理旧数据
+            # 数据清理任务
             self.add_interval_job(
                 clean_old_data_task,
                 job_id="clean_old_data",
-                months=1
+                days=30
             )
             
-            # 每天清理缓存
+            # 缓存清理任务
             self.add_interval_job(
                 clean_cache_task,
                 job_id="clean_cache",
                 days=1
             )
             
-            logger.info("已添加所有默认定时任务")
+            logger.info("默认任务添加完成")
             
         except Exception as e:
-            logger.error(f"添加默认定时任务失败: {str(e)}")
+            logger.error(f"添加默认任务失败: {str(e)}")
             raise
 
 
@@ -328,9 +338,9 @@ scheduler = Scheduler()
 
 def get_scheduler() -> Scheduler:
     """
-    获取全局调度器实例
+    获取调度器
     
     Returns:
-        Scheduler: 全局调度器实例
+        Scheduler: 调度器实例
     """
     return scheduler

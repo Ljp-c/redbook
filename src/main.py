@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-小红书热门话题分析平台 - 主应用入口
+小红书热门话题分析平台 - 主入口
 """
 
 import logging
@@ -25,15 +25,15 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("正在初始化应用...")
+    logger.info("应用启动中...")
     await init_db()
     scheduler = get_scheduler()
     await scheduler.start()
-    logger.info("应用初始化完成")
+    logger.info("应用启动完成")
     
     yield
     
-    logger.info("正在关闭应用...")
+    logger.info("应用关闭中...")
     await scheduler.shutdown()
     await close_db()
     logger.info("应用已关闭")
@@ -41,7 +41,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="小红书热门话题分析平台",
-    description="API 服务",
+    description="API 文档",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",

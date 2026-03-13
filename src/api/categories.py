@@ -1,8 +1,8 @@
 """
-模块名称: categories.py
-模块描述: 分类管理 API 路由
-作者: Assistant
-创建日期: 2026-02-11
+: categories.py
+:  API 
+? Assistant
+: 2026-02-11
 """
 
 from typing import List
@@ -11,9 +11,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_db_session
-from app.models import Category, Topic
-from app.schemas import CategoryItem as CategoryResponse, CategoriesResponseData as CategoryListResponse
+from src.database import get_db_session
+from src.models import Category, Topic
+from src.schemas import CategoryItem as CategoryResponse, CategoriesResponseData as CategoryListResponse
 
 router = APIRouter()
 
@@ -23,9 +23,9 @@ async def get_categories(
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    获取所有分类
+    ?
     
-    返回分类列表，按显示顺序排序
+    
     """
     result = await db.execute(
         select(Category).order_by(Category.display_order)
@@ -43,9 +43,9 @@ async def get_category(
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    获取分类详情
     
-    返回指定分类的详细信息
+    
+    ?
     """
     result = await db.execute(
         select(Category).where(Category.id == category_id)
@@ -53,7 +53,7 @@ async def get_category(
     category = result.scalar_one_or_none()
     
     if not category:
-        raise HTTPException(status_code=404, detail="分类不存在")
+        raise HTTPException(status_code=404, detail="?)
     
     return CategoryResponse.model_validate(category)
 
@@ -66,29 +66,29 @@ async def get_category_topics(
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    获取分类下的话题
     
-    返回指定分类的话题列表
+    
+    ?
     """
-    # 检查分类是否存在
+    # ?
     result = await db.execute(
         select(Category).where(Category.id == category_id)
     )
     category = result.scalar_one_or_none()
     
     if not category:
-        raise HTTPException(status_code=404, detail="分类不存在")
+        raise HTTPException(status_code=404, detail="?)
     
-    # 查询话题
+    # 
     from sqlalchemy import func
     
     query = select(Topic).where(Topic.category == category.name)
     
-    # 获取总数
+    # 
     count_query = select(func.count()).select_from(query.subquery())
     total = await db.scalar(count_query)
     
-    # 分页
+    # 
     offset = (page - 1) * page_size
     query = query.offset(offset).limit(page_size)
     result = await db.execute(query)

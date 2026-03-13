@@ -2,26 +2,26 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import date
 
-from app.schemas.response import ResponseMeta, BaseResponse
+from src.schemas.response import ResponseMeta, BaseResponse
 
 
 class TopicQueryParams(BaseModel):
-    """话题查询参数"""
-    search: Optional[str] = Field(None, description="搜索关键词")
-    category: Optional[str] = Field(None, description="分类筛选")
-    time_range: str = Field("30d", description="时间范围: 7d/30d/90d")
-    page: int = Field(1, ge=1, description="页码")
-    page_size: int = Field(50, ge=1, le=100, description="每页数量")
+    """Topic query parameters"""
+    search: Optional[str] = Field(None, description="Search keyword")
+    category: Optional[str] = Field(None, description="Category filter")
+    time_range: str = Field("30d", description="Time range: 7d/30d/90d")
+    page: int = Field(1, ge=1, description="Page number")
+    page_size: int = Field(50, ge=1, le=100, description="Page size")
 
 
 class TrendPoint(BaseModel):
-    """趋势数据点"""
-    date: str = Field(..., description="日期 YYYY-MM-DD")
-    value: int = Field(..., description="热度值")
+    """Trend data point"""
+    date: str = Field(..., description="Date (YYYY-MM-DD)")
+    value: int = Field(..., description="Heat value")
 
 
 class TopicItem(BaseModel):
-    """话题项"""
+    """Topic item"""
     id: int
     rank: int
     topic_name: str
@@ -37,28 +37,28 @@ class TopicItem(BaseModel):
 
 
 class TopicListData(BaseModel):
-    """话题列表数据"""
+    """Topic list data"""
     topics: List[TopicItem]
     total: int
 
 
 class TopicListResponse(BaseResponse[TopicListData]):
-    """话题列表响应"""
+    """Topic list response"""
     pass
 
 
 class CategoryItem(BaseModel):
-    """分类项"""
+    """Category item"""
     name: str
     topic_count: int
     total_heat: str
 
 
 class CategoryListData(BaseModel):
-    """分类列表数据"""
+    """Category list data"""
     categories: List[CategoryItem]
 
 
 class CategoryListResponse(BaseResponse[CategoryListData]):
-    """分类列表响应"""
+    """Category list response"""
     pass

@@ -8,10 +8,10 @@
 import asyncio
 import logging
 from typing import Dict, Any, Optional
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from app.database import get_db_session, Topic, TopicTrend, CrawlLog
-from app.utils import get_current_datetime, retry_decorator
+from src.database import get_db_session, Topic, TopicTrend, CrawlLog
+from src.utils import get_current_datetime, retry_decorator
 
 logger = logging.getLogger(__name__)
 
@@ -19,21 +19,21 @@ logger = logging.getLogger(__name__)
 @retry_decorator
 async def save_topic(data: Dict[str, Any]) -> Optional[Topic]:
     """
-    保存话题到数据库
+    保存话题
     
     Args:
         data: 话题数据
         
     Returns:
-        保存的话题模型
+        话题对象
     """
     try:
         async for session in get_db_session():
-            # 检查话题是否已存在
+            # 检查是否存在
             existing_topic = await session.get(Topic, data.get("topic_id"))
             
             if existing_topic:
-                # 更新现有话题
+                # 更新
                 existing_topic.topic_name = data.get("topic_name")
                 existing_topic.topic_tag = data.get("topic_tag")
                 existing_topic.category = data.get("category")
@@ -66,17 +66,17 @@ async def save_topic(data: Dict[str, Any]) -> Optional[Topic]:
 @retry_decorator
 async def save_topic_trend(data: Dict[str, Any]) -> Optional[TopicTrend]:
     """
-    保存话题趋势到数据库
+    保存话题趋势
     
     Args:
-        data: 话题趋势数据
+        data: 趋势数据
         
     Returns:
-        保存的话题趋势模型
+        趋势对象
     """
     try:
         async for session in get_db_session():
-            # 创建话题趋势
+            # 创建趋势记录
             trend = TopicTrend(
                 topic_id=data.get("topic_id"),
                 record_date=data.get("record_date"),
@@ -96,17 +96,17 @@ async def save_topic_trend(data: Dict[str, Any]) -> Optional[TopicTrend]:
 @retry_decorator
 async def save_crawl_log(data: Dict[str, Any]) -> Optional[CrawlLog]:
     """
-    保存爬取日志到数据库
+    保存爬取日志
     
     Args:
-        data: 爬取日志数据
+        data: 日志数据
         
     Returns:
-        保存的爬取日志模型
+        日志对象
     """
     try:
         async for session in get_db_session():
-            # 创建爬取日志
+            # 创建日志记录
             log = CrawlLog(
                 task_name=data.get("task_name"),
                 task_id=data.get("task_id"),
@@ -132,7 +132,7 @@ async def get_topic_by_id(topic_id: str) -> Optional[Topic]:
         topic_id: 话题 ID
         
     Returns:
-        话题模型
+        话题对象
     """
     try:
         async for session in get_db_session():
@@ -144,7 +144,7 @@ async def get_topic_by_id(topic_id: str) -> Optional[Topic]:
 
 
 @retry_decorator
-async def get_all_topics() -> list[Topic]:
+async def get_all_topics() -> list:
     """
     获取所有话题
     
@@ -153,7 +153,8 @@ async def get_all_topics() -> list[Topic]:
     """
     try:
         async for session in get_db_session():
-            return await session.execute("SELECT * FROM topics")
+            result = await session.execute("SELECT * FROM topics")
+            return result.fetchall()
             
     except Exception as e:
         logger.error(f"获取所有话题失败: {str(e)}")
@@ -161,30 +162,31 @@ async def get_all_topics() -> list[Topic]:
 
 
 @retry_decorator
-async def get_topics_by_category(category: str) -> list[Topic]:
+async def get_topics_by_category(category: str) -> list:
     """
-    根据分类获取话题
+    按分类获取话题
     
     Args:
-        category: 分类名称
+        category: 分类名
         
     Returns:
         话题列表
     """
     try:
         async for session in get_db_session():
-            return await session.execute(
+            result = await session.execute(
                 "SELECT * FROM topics WHERE category = :category",
                 {"category": category}
             )
+            return result.fetchall()
             
     except Exception as e:
-        logger.error(f"根据分类获取话题失败: {str(e)}")
+        logger.error(f"按分类获取话题失败: {str(e)}")
         return []
 
 
 @retry_decorator
-async def get_topic_trends(topic_id: str, days: int = 7) -> list[TopicTrend]:
+async def get_topic_trends(topic_id: str, days: int = 7) -> list:
     """
     获取话题趋势
     
@@ -193,17 +195,18 @@ async def get_topic_trends(topic_id: str, days: int = 7) -> list[TopicTrend]:
         days: 天数
         
     Returns:
-        话题趋势列表
+        趋势列表
     """
     try:
         async for session in get_db_session():
-            return await session.execute(
+            result = await session.execute(
                 "SELECT * FROM topic_trends WHERE topic_id = :topic_id AND record_date >= :start_date",
                 {
                     "topic_id": topic_id,
-                    "start_date": get_current_datetime() - datetime.timedelta(days=days)
+                    "start_date": get_current_datetime() - timedelta(days=days)
                 }
             )
+            return result.fetchall()
             
     except Exception as e:
         logger.error(f"获取话题趋势失败: {str(e)}")
@@ -211,29 +214,30 @@ async def get_topic_trends(topic_id: str, days: int = 7) -> list[TopicTrend]:
 
 
 @retry_decorator
-async def get_crawl_logs(task_name: Optional[str] = None, limit: int = 100) -> list[CrawlLog]:
+async def get_crawl_logs(task_name: Optional[str] = None, limit: int = 100) -> list:
     """
     获取爬取日志
     
     Args:
-        task_name: 任务名称
+        task_name: 任务名
         limit: 限制数量
         
     Returns:
-        爬取日志列表
+        日志列表
     """
     try:
         async for session in get_db_session():
             if task_name:
-                return await session.execute(
+                result = await session.execute(
                     "SELECT * FROM crawl_logs WHERE task_name = :task_name ORDER BY created_at DESC LIMIT :limit",
                     {"task_name": task_name, "limit": limit}
                 )
             else:
-                return await session.execute(
+                result = await session.execute(
                     "SELECT * FROM crawl_logs ORDER BY created_at DESC LIMIT :limit",
                     {"limit": limit}
                 )
+            return result.fetchall()
                 
     except Exception as e:
         logger.error(f"获取爬取日志失败: {str(e)}")
@@ -249,7 +253,7 @@ async def delete_topic(topic_id: str) -> bool:
         topic_id: 话题 ID
         
     Returns:
-        删除是否成功
+        是否成功
     """
     try:
         async for session in get_db_session():
@@ -276,7 +280,7 @@ async def delete_topic_trends(topic_id: str) -> bool:
         topic_id: 话题 ID
         
     Returns:
-        删除是否成功
+        是否成功
     """
     try:
         async for session in get_db_session():
@@ -305,14 +309,14 @@ async def delete_old_logs(days: int = 30) -> int:
         days: 保留天数
         
     Returns:
-        删除的日志数量
+        删除数量
     """
     try:
         async for session in get_db_session():
             result = await session.execute(
                 "DELETE FROM crawl_logs WHERE created_at < :start_date",
                 {
-                    "start_date": get_current_datetime() - datetime.timedelta(days=days)
+                    "start_date": get_current_datetime() - timedelta(days=days)
                 }
             )
             
@@ -327,23 +331,23 @@ async def delete_old_logs(days: int = 30) -> int:
 @retry_decorator
 async def get_database_stats() -> Dict[str, Any]:
     """
-    获取数据库统计信息
+    获取数据库统计
     
     Returns:
-        统计信息
+        统计数据
     """
     try:
         async for session in get_db_session():
-            # 获取话题数量
+            # 话题数
             topic_count = await session.execute("SELECT COUNT(*) FROM topics")
             
-            # 获取话题趋势数量
+            # 趋势数
             trend_count = await session.execute("SELECT COUNT(*) FROM topic_trends")
             
-            # 获取爬取日志数量
+            # 日志数
             log_count = await session.execute("SELECT COUNT(*) FROM crawl_logs")
             
-            # 获取用户数量
+            # 用户数
             user_count = await session.execute("SELECT COUNT(*) FROM users")
             
             return {
@@ -354,24 +358,24 @@ async def get_database_stats() -> Dict[str, Any]:
             }
             
     except Exception as e:
-        logger.error(f"获取数据库统计信息失败: {str(e)}")
+        logger.error(f"获取数据库统计失败: {str(e)}")
         return {}
 
 
 @retry_decorator
 async def check_database_health() -> Dict[str, Any]:
     """
-    检查数据库健康状况
+    检查数据库健康状态
     
     Returns:
-        健康状况检查结果
+        健康状态
     """
     try:
         async for session in get_db_session():
-            # 检查连接
+            # 执行简单查询
             await session.execute("SELECT 1")
             
-            # 获取统计信息
+            # 获取统计
             stats = await get_database_stats()
             
             return {
@@ -381,7 +385,7 @@ async def check_database_health() -> Dict[str, Any]:
             }
             
     except Exception as e:
-        logger.error(f"数据库健康检查失败: {str(e)}")
+        logger.error(f"检查数据库健康状态失败: {str(e)}")
         return {
             "status": "unhealthy",
             "error": str(e),

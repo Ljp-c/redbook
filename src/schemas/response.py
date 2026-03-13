@@ -7,10 +7,10 @@ T = TypeVar("T")
 
 
 class ResponseMeta(BaseModel):
-    """响应元数据"""
-    server_time: str = Field(..., description="服务器时间ISO格式")
-    updated_at: Optional[str] = Field(None, description="数据更新时间")
-    request_id: str = Field(..., description="请求追踪ID")
+    """Response metadata"""
+    server_time: str = Field(..., description="Server time (ISO format)")
+    updated_at: Optional[str] = Field(None, description="Data update time")
+    request_id: str = Field(..., description="Request ID")
     
     class Config:
         json_encoders = {
@@ -19,7 +19,7 @@ class ResponseMeta(BaseModel):
 
 
 class BaseResponse(BaseModel, Generic[T]):
-    """基础响应模型"""
+    """Base response model"""
     code: int
     message: str
     data: T
@@ -32,10 +32,10 @@ class BaseResponse(BaseModel, Generic[T]):
 
 
 class StandardResponse(BaseModel, Generic[T]):
-    """标准响应模型"""
-    code: int = Field(200, description="状态码")
-    message: str = Field("success", description="描述信息")
-    data: Optional[T] = Field(None, description="业务数据")
+    """Standard response model"""
+    code: int = Field(200, description="Response code")
+    message: str = Field("success", description="Response message")
+    data: Optional[T] = Field(None, description="Response data")
     meta: ResponseMeta
 
 
@@ -44,17 +44,18 @@ def create_response(
     message: str = "success",
     updated_at: Optional[str] = None
 ) -> StandardResponse:
-    """创建标准响应
+    """
+    Create standard response
     
     Args:
-        data: 业务数据
-        message: 描述信息
-        updated_at: 数据更新时间
+        data: Response data
+        message: Response message
+        updated_at: Data update time
         
     Returns:
-        StandardResponse实例
+        StandardResponse
     """
-    from app.utils.formatters import format_datetime_cn
+    from src.utils.formatters import format_datetime_cn
     
     meta = ResponseMeta(
         server_time=datetime.utcnow().isoformat() + "Z",

@@ -1,6 +1,6 @@
 """
 模块名称: helpers.py
-模块描述: 辅助工具函数
+模块描述: 辅助函数
 作者: Assistant
 创建日期: 2026-02-11
 """
@@ -11,17 +11,17 @@ from datetime import datetime, date
 from typing import Optional, Dict, Any
 from uuid import uuid4
 
-from app.crawler.data_parser import TopicDataParser
+from src.crawler.data_parser import TopicDataParser
 
 logger = logging.getLogger(__name__)
 
 
 def generate_task_id() -> str:
     """
-    生成任务ID
+    生成爬虫任务ID
     
     Returns:
-        格式为 crawl_{timestamp} 的任务ID字符串
+        crawl_{timestamp} 格式的任务ID
     """
     return f"crawl_{int(datetime.now().timestamp())}"
 
@@ -30,10 +30,10 @@ def sanitize_string(text: str, max_length: int = 200) -> str:
     """
     清理字符串
     
-    去除特殊字符，限制长度
+    移除非法字符并截断
     
     Args:
-        text: 原始字符串
+        text: 待清理的字符串
         max_length: 最大长度
         
     Returns:
@@ -45,10 +45,10 @@ def sanitize_string(text: str, max_length: int = 200) -> str:
     # 去除首尾空白
     text = text.strip()
     
-    # 去除控制字符
+    # 移除控制字符
     text = re.sub(r'[\x00-\x1f\x7f-\x9f]', '', text)
     
-    # 限制长度
+    # 截断
     if len(text) > max_length:
         text = text[:max_length]
     
@@ -59,10 +59,10 @@ def format_number(num: int) -> str:
     """
     格式化数字
     
-    将大数字格式化为易读格式（如 1.2万）
+    将大数字转换为易读格式，如 1.2亿
     
     Args:
-        num: 原始数字
+        num: 数字
         
     Returns:
         格式化后的字符串
@@ -82,7 +82,7 @@ def format_heat_value(value: int) -> str:
     格式化热度值
     
     Args:
-        value: 热度值整数
+        value: 热度值
         
     Returns:
         格式化后的字符串
@@ -105,12 +105,12 @@ def format_heat_value(value: int) -> str:
 
 def format_note_count(value: int) -> str:
     """
-    格式化笔记数量
+    格式化笔记数
     
-    逻辑与 format_heat_value 相同
+    与format_heat_value功能相同
     
     Args:
-        value: 笔记数量整数
+        value: 笔记数
         
     Returns:
         格式化后的字符串
@@ -122,13 +122,14 @@ def parse_heat_text(text: str) -> int:
     """
     解析热度文本
     
-    便捷的全局函数，调用 TopicDataParser.parse_heat_value
+    
+    委托给TopicDataParser.parse_heat_value
     
     Args:
-        text: 包含热度值的文本
+        text: 热度文本
         
     Returns:
-        解析后的整数值
+        热度值
     """
     return TopicDataParser.parse_heat_value(text)
 
@@ -145,10 +146,10 @@ def get_current_date() -> date:
 
 def get_current_datetime() -> datetime:
     """
-    获取当前时间
+    获取当前日期时间
     
     Returns:
-        当前时间 datetime 对象
+        当前日期时间 datetime 对象
     """
     return datetime.now()
 
@@ -163,7 +164,7 @@ def parse_date(date_str: str) -> Optional[date]:
         date_str: 日期字符串
         
     Returns:
-        date 对象，解析失败返回 None
+        date 对象，解析失败返回None
     """
     if not date_str:
         return None
@@ -205,9 +206,9 @@ def truncate_text(text: str, max_length: int = 100, suffix: str = "...") -> str:
     截断文本
     
     Args:
-        text: 原始文本
+        text: 文本
         max_length: 最大长度
-        suffix: 截断后缀
+        suffix: 后缀
         
     Returns:
         截断后的文本
@@ -222,7 +223,7 @@ def merge_dicts(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any
     """
     合并字典
     
-    将 override 合并到 base，override 优先级更高
+    override 中的值会覆盖 base 中的值
     
     Args:
         base: 基础字典
@@ -242,10 +243,10 @@ def calculate_growth_rate(current: int, previous: int) -> float:
     
     Args:
         current: 当前值
-        previous: 前值
+        previous: 之前值
         
     Returns:
-        增长率（百分比）
+        增长率百分比
     """
     if previous == 0:
         return 0.0
@@ -255,7 +256,7 @@ def calculate_growth_rate(current: int, previous: int) -> float:
 
 def is_valid_url(url: str) -> bool:
     """
-    验证 URL 是否有效
+    验证 URL 格式
     
     Args:
         url: URL 字符串
@@ -280,7 +281,7 @@ def is_valid_url(url: str) -> bool:
 
 def extract_domain(url: str) -> str:
     """
-    从 URL 中提取域名
+    从URL提取域名
     
     Args:
         url: URL 字符串
@@ -303,12 +304,12 @@ def setup_logging(
     format_string: Optional[str] = None
 ) -> None:
     """
-    设置日志
+    配置日志
     
     Args:
         level: 日志级别
         log_file: 日志文件路径
-        format_string: 日志格式
+        format_string: 格式字符串
     """
     if format_string is None:
         format_string = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -334,13 +335,13 @@ def setup_logging(
 
 class Timer:
     """
-    计时器上下文管理器
+    计时器
     
     用于测量代码执行时间
     
     Example:
         with Timer("操作名称"):
-            # 需要计时的代码
+            # 要测量的代码
             pass
     """
     
@@ -370,7 +371,7 @@ class Timer:
     
     @property
     def duration(self) -> float:
-        """获取执行时长"""
+        """获取持续时间"""
         if self.start_time and self.end_time:
             return (self.end_time - self.start_time).total_seconds()
         return 0.0

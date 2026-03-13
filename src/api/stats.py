@@ -1,8 +1,8 @@
 """
-模块名称: stats.py
-模块描述: 数据统计 API 路由
-作者: Assistant
-创建日期: 2026-02-11
+: stats.py
+:  API 
+? Assistant
+: 2026-02-11
 """
 
 from datetime import date, timedelta
@@ -12,9 +12,9 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_db_session
-from app.models import Topic, TopicTrend, Category
-from app.schemas import StatsResponseData as StatsResponse
+from src.database import get_db_session
+from src.models import Topic, TopicTrend, Category
+from src.schemas import StatsResponseData as StatsResponse
 
 router = APIRouter()
 
@@ -24,19 +24,19 @@ async def get_stats_overview(
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    获取统计概览
     
-    返回平台整体统计数据
+    
+    
     """
-    # 话题总数
+    # 
     result = await db.execute(select(func.count()).select_from(Topic))
     total_topics = result.scalar()
     
-    # 分类总数
+    # 
     result = await db.execute(select(func.count()).select_from(Category))
     total_categories = result.scalar()
     
-    # 今日新增话题
+    # 
     today = date.today()
     result = await db.execute(
         select(func.count()).select_from(Topic).where(
@@ -45,7 +45,7 @@ async def get_stats_overview(
     )
     today_new_topics = result.scalar()
     
-    # 热门话题数（热度 > 100万）
+    #  > 100
     result = await db.execute(
         select(func.count()).select_from(TopicTrend).where(
             TopicTrend.heat_value > 1000000
@@ -65,17 +65,17 @@ async def get_stats_overview(
 
 @router.get("/trends", response_model=StatsResponse)
 async def get_trend_stats(
-    days: int = Query(7, ge=1, le=30, description="天数"),
+    days: int = Query(7, ge=1, le=30, description=""),
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    获取趋势统计
     
-    返回最近 N 天的趋势统计数据
+    
+    ?N 
     """
     start_date = date.today() - timedelta(days=days)
     
-    # 平均热度
+    # 
     result = await db.execute(
         select(func.avg(TopicTrend.heat_value)).where(
             TopicTrend.record_date >= start_date
@@ -83,7 +83,7 @@ async def get_trend_stats(
     )
     avg_heat_value = result.scalar() or 0
     
-    # 最高热度
+    # ?
     result = await db.execute(
         select(func.max(TopicTrend.heat_value)).where(
             TopicTrend.record_date >= start_date
@@ -91,7 +91,7 @@ async def get_trend_stats(
     )
     max_heat_value = result.scalar() or 0
     
-    # 总笔记数
+    # 
     result = await db.execute(
         select(func.sum(TopicTrend.note_count)).where(
             TopicTrend.record_date >= start_date
@@ -114,9 +114,9 @@ async def get_category_stats(
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    获取分类统计
     
-    返回各分类的话题数量分布
+    
+    
     """
     result = await db.execute(
         select(
@@ -143,13 +143,13 @@ async def get_category_stats(
 
 @router.get("/hot-topics", response_model=StatsResponse)
 async def get_hot_topics(
-    limit: int = Query(10, ge=1, le=50, description="数量限制"),
+    limit: int = Query(10, ge=1, le=50, description=""),
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    获取热门话题排行
     
-    返回热度最高的话题列表
+    
+    
     """
     result = await db.execute(
         select(
@@ -186,13 +186,13 @@ async def get_hot_topics(
 
 @router.get("/growth", response_model=StatsResponse)
 async def get_growth_stats(
-    days: int = Query(7, ge=1, le=30, description="天数"),
+    days: int = Query(7, ge=1, le=30, description=""),
     db: AsyncSession = Depends(get_db_session),
 ):
     """
-    获取增长趋势
     
-    返回最近 N 天的话题增长趋势
+    
+    ?N 
     """
     start_date = date.today() - timedelta(days=days)
     

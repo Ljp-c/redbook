@@ -1,6 +1,6 @@
 """
 模块名称: database.py
-模块描述: 数据库连接和会话管理
+模块描述: 数据库连接管理
 作者: Assistant
 创建日期: 2026-02-18
 """
@@ -11,32 +11,32 @@ from typing import AsyncGenerator, Optional
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.config import get_settings
-from app.database.models import Base
+from src.config import get_settings
+from src.database.base import Base
 
 logger = logging.getLogger(__name__)
 
 
 class Database:
     """
-    数据库连接管理
+    数据库管理类
     """
     
     def __init__(self):
         """
-        初始化数据库连接
+        初始化数据库
         """
         self.settings = get_settings()
         self.engine = None
         self.session_factory = None
-        logger.info("数据库管理器初始化完成")
+        logger.info("数据库初始化")
         
     async def init(self):
         """
         初始化数据库连接
         """
         try:
-            # 创建异步引擎
+            # 创建引擎
             self.engine = create_async_engine(
                 self.settings.DATABASE_URL,
                 echo=self.settings.DEBUG,
@@ -51,10 +51,10 @@ class Database:
                 expire_on_commit=False
             )
             
-            # 检查连接
+            # 测试连接
             async with self.engine.begin() as conn:
-                # 不自动创建表，保持与原有表结构兼容
-                logger.info("数据库连接初始化完成")
+                # 创建表（如果不存在）
+                logger.info("数据库连接成功")
                 
         except Exception as e:
             logger.error(f"数据库初始化失败: {str(e)}")
@@ -81,7 +81,7 @@ class Database:
             AsyncSession: 数据库会话
         """
         if not self.session_factory:
-            raise RuntimeError("数据库连接未初始化")
+            raise RuntimeError("数据库未初始化")
             
         async with self.session_factory() as session:
             try:
@@ -95,14 +95,14 @@ class Database:
                 
     async def check_table_compatibility(self) -> dict:
         """
-        检查表结构兼容性
+        检查表兼容性
         
         Returns:
-            兼容性检查结果
+            表兼容性结果
         """
         try:
             async with self.engine.begin() as conn:
-                # 检查表是否存在
+                # 检查表
                 tables = ["topics", "topic_trends", "crawl_logs", "users"]
                 results = {}
                 
@@ -114,7 +114,7 @@ class Database:
                     exists = result.scalar() is not None
                     
                     if exists:
-                        # 检查字段
+                        # 获取表结构
                         columns = await self._get_table_columns(conn, table)
                         results[table] = {
                             "exists": True,
@@ -129,19 +129,19 @@ class Database:
                 return results
                 
         except Exception as e:
-            logger.error(f"检查表结构兼容性失败: {str(e)}")
+            logger.error(f"检查表兼容性失败: {str(e)}")
             raise
             
     async def _get_table_columns(self, conn, table: str) -> list:
         """
-        获取表字段信息
+        获取表列信息
         
         Args:
             conn: 数据库连接
             table: 表名
             
         Returns:
-            字段列表
+            列信息列表
         """
         try:
             result = await conn.execute(
@@ -158,16 +158,16 @@ class Database:
             return columns
             
         except Exception as e:
-            logger.error(f"获取表字段信息失败: {str(e)}")
+            logger.error(f"获取表列信息失败: {str(e)}")
             raise
             
     async def migrate_data(self, source_table: str, target_table: str) -> dict:
         """
-        数据迁移
+        迁移数据
         
         Args:
-            source_table: 源表
-            target_table: 目标表
+            source_table: 源表名
+            target_table: 目标表名
             
         Returns:
             迁移结果
@@ -188,7 +188,7 @@ class Database:
                 if not target_exists.scalar():
                     return {"success": False, "error": f"目标表 {target_table} 不存在"}
                     
-                # 执行数据迁移
+                # 迁移数据
                 result = await conn.execute(
                     f"INSERT INTO {target_table} SELECT * FROM {source_table} ON CONFLICT DO NOTHING"
                 )
@@ -207,13 +207,13 @@ class Database:
         验证数据完整性
         
         Returns:
-            验证结果
+            数据完整性结果
         """
         try:
             async with self.engine.begin() as conn:
                 results = {}
                 
-                # 验证 topics 表
+                # 检查 topics 表
                 result = await conn.execute("SELECT COUNT(*) FROM topics")
                 topic_count = result.scalar()
                 results["topics"] = {
@@ -221,7 +221,7 @@ class Database:
                     "valid": topic_count > 0
                 }
                 
-                # 验证 topic_trends 表
+                # 检查 topic_trends 表
                 result = await conn.execute("SELECT COUNT(*) FROM topic_trends")
                 trend_count = result.scalar()
                 results["topic_trends"] = {
@@ -229,7 +229,7 @@ class Database:
                     "valid": trend_count > 0
                 }
                 
-                # 验证 crawl_logs 表
+                # 检查 crawl_logs 表
                 result = await conn.execute("SELECT COUNT(*) FROM crawl_logs")
                 log_count = result.scalar()
                 results["crawl_logs"] = {
@@ -257,7 +257,7 @@ async def init_db():
 
 async def close_db():
     """
-    关闭数据库
+    关闭数据库连接
     """
     await database.close()
 
@@ -278,7 +278,7 @@ async def check_db_compatibility() -> dict:
     检查数据库兼容性
     
     Returns:
-        兼容性检查结果
+        兼容性结果
     """
     return await database.check_table_compatibility()
 
@@ -288,6 +288,6 @@ async def verify_db_data() -> dict:
     验证数据库数据
     
     Returns:
-        验证结果
+        数据验证结果
     """
     return await database.verify_data_integrity()

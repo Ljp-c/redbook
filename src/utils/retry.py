@@ -1,6 +1,6 @@
 """
 模块名称: retry.py
-模块描述: 失败重试机制实现
+模块描述: 重试装饰器
 作者: Assistant
 创建日期: 2026-02-18
 """
@@ -23,7 +23,7 @@ class RetryException(Exception):
 
 class Retry:
     """
-    失败重试装饰器
+    重试装饰器类
     """
     
     def __init__(
@@ -35,14 +35,14 @@ class Retry:
         max_delay: Optional[float] = None
     ):
         """
-        初始化重试装饰器
+        初始化重试配置
         
         Args:
             max_retries: 最大重试次数
-            retry_delay: 初始重试延迟（秒）
+            retry_delay: 重试延迟时间(秒)
             exponential_backoff: 是否使用指数退避
             retry_on: 需要重试的异常类型
-            max_delay: 最大延迟时间（秒）
+            max_delay: 最大延迟时间
         """
         self.max_retries = max_retries
         self.retry_delay = retry_delay
@@ -52,7 +52,7 @@ class Retry:
         
     def __call__(self, func: Callable) -> Callable:
         """
-        装饰器调用
+        装饰器入口
         """
         @functools.wraps(func)
         async def async_wrapper(*args, **kwargs):
@@ -82,15 +82,15 @@ class Retry:
                 last_exception = e
                 
                 if attempt >= self.max_retries:
-                    logger.error(f"达到最大重试次数 {self.max_retries}，任务失败: {str(e)}")
-                    raise RetryException(f"重试 {self.max_retries} 次后仍失败: {str(e)}") from e
+                    logger.error(f"重试{self.max_retries}次后仍然失败: {str(e)}")
+                    raise RetryException(f"重试 {self.max_retries} 次后失败: {str(e)}") from e
                     
-                # 计算延迟时间
+                # 计算延迟
                 delay = self._calculate_delay(attempt)
                 
-                logger.warning(f"第 {attempt + 1} 次尝试失败，{delay:.2f} 秒后重试: {str(e)}")
+                logger.warning(f"第{attempt + 1}次重试,等待{delay:.2f}秒: {str(e)}")
                 
-                # 等待延迟
+                # 等待
                 await asyncio.sleep(delay)
                 
         return None
@@ -108,15 +108,15 @@ class Retry:
                 last_exception = e
                 
                 if attempt >= self.max_retries:
-                    logger.error(f"达到最大重试次数 {self.max_retries}，任务失败: {str(e)}")
-                    raise RetryException(f"重试 {self.max_retries} 次后仍失败: {str(e)}") from e
+                    logger.error(f"重试{self.max_retries}次后仍然失败: {str(e)}")
+                    raise RetryException(f"重试 {self.max_retries} 次后失败: {str(e)}") from e
                     
-                # 计算延迟时间
+                # 计算延迟
                 delay = self._calculate_delay(attempt)
                 
-                logger.warning(f"第 {attempt + 1} 次尝试失败，{delay:.2f} 秒后重试: {str(e)}")
+                logger.warning(f"第{attempt + 1}次重试,等待{delay:.2f}秒: {str(e)}")
                 
-                # 等待延迟
+                # 等待
                 import time
                 time.sleep(delay)
                 
@@ -124,21 +124,21 @@ class Retry:
         
     def _calculate_delay(self, attempt: int) -> float:
         """
-        计算延迟时间
+        计算重试延迟时间
         
         Args:
-            attempt: 尝试次数
+            attempt: 当前重试次数
             
         Returns:
-            延迟时间（秒）
+            延迟时间(秒)
         """
         if not self.exponential_backoff:
             return self.retry_delay
             
-        # 指数退避计算
+        # 指数退避
         delay = self.retry_delay * (2 ** attempt)
         
-        # 应用最大延迟限制
+        # 限制最大延迟
         if self.max_delay and delay > self.max_delay:
             delay = self.max_delay
             
@@ -151,15 +151,15 @@ retry = Retry()
 
 def get_retry() -> Retry:
     """
-    获取全局重试实例
+    获取重试实例
     
     Returns:
-        Retry: 全局重试实例
+        Retry: 重试实例
     """
     return retry
 
 
-# 便捷装饰器
+# 常用重试装饰器
 retry_decorator = Retry(
     max_retries=3,
     retry_delay=2.0,
@@ -181,11 +181,11 @@ class RetryContext:
         exponential_backoff: bool = True
     ):
         """
-        初始化重试上下文管理器
+        初始化重试上下文
         
         Args:
             max_retries: 最大重试次数
-            retry_delay: 初始重试延迟（秒）
+            retry_delay: 重试延迟时间
             exponential_backoff: 是否使用指数退避
         """
         self.max_retries = max_retries
@@ -203,13 +203,13 @@ class RetryContext:
             self.attempt += 1
             
             if self.attempt < self.max_retries:
-                # 计算延迟时间
+                # 计算延迟
                 delay = self.retry_delay * (2 ** self.attempt) if self.exponential_backoff else self.retry_delay
                 
-                logger.warning(f"第 {self.attempt} 次尝试失败，{delay:.2f} 秒后重试")
+                logger.warning(f"第{self.attempt}次重试,等待{delay:.2f}秒后重试")
                 await asyncio.sleep(delay)
                 
-                # 返回 True 表示需要重试
+                # 返回 True 表示忽略异常继续重试
                 return True
                 
         return False
